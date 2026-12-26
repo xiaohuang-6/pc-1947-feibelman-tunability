@@ -1,0 +1,53 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 4261,
+      "sha256": "aaba2382fb08851cbed414ff2965d5eed54f43ea1ea1c0b26856be487f4fcf48"
+    },
+    "check_output.txt": {
+      "bytes": 1641,
+      "sha256": "1838c011c14970d0867cec95d9418dde60ff80adf08b6fa3ea702ea1a3754e10"
+    },
+    "data/theorem3_zurak_inverse.json": {
+      "bytes": 1238,
+      "sha256": "c9867592a85e79049dfd8edd2542e7781d6e9778742ff246cca65605ced9aefc"
+    },
+    "data/theorem4_strain_vs_gating.json": {
+      "bytes": 917,
+      "sha256": "47d54d57286417c5804707fc86e660c0b4f00c039fb832cf4c5aa2e8a4b4d7c7"
+    },
+    "data/theorem5_errata_audit.json": {
+      "bytes": 2424,
+      "sha256": "2ddab4d96b39f00dd10441cf0b324fb3d15b91df4f80f7e51d8b3187e6232cab"
+    },
+    "data/theorems_1_2_certs.json": {
+      "bytes": 2333,
+      "sha256": "06031486a21530319a30697ed3bd1df48afcafa21d77cee71acd2c48f6df59b7"
+    },
+    "log.md": {
+      "bytes": 3341,
+      "sha256": "d1331ce0e5c06ab908a016202efe691edb0bb10912186558caf6e1991eb259ca"
+    },
+    "proof.md": {
+      "bytes": 39853,
+      "sha256": "7bd730d87128cf9021620e64e33f6833623c1b117ef7a31ed7110218c509ae79"
+    },
+    "summary.json": {
+      "bytes": 1026,
+      "sha256": "fd2b6b784a35de14fdab1616f23527f2a1d7f83ced6f8c4a03f68dddbff01ad0"
+    },
+    "trace/events.jsonl": {
+      "bytes": 952612,
+      "sha256": "ba3b667c59151b443a7a1ee388f2100bac8ab1c8d88bc75976652e93c579f35e"
+    },
+    "verify.py": {
+      "bytes": 52271,
+      "sha256": "9459c507065ebb847c77db077882e098ce1358046b24982b402aa982d57a75bd"
+    },
+    "verify.sh": {
+      "bytes": 252,
+      "sha256": "71adb55fc736b6e005d4515b5b2b0e08b394a091ee1f97e736520bdee2823442"
+    }
+  },
+  "problem": "PC-001947"
+}

@@ -1,0 +1,61 @@
+{
+  "V_minus10_dpar_air_passivity_lhs_pm": 7.3031,
+  "V_minus10_dpar_only_air_pm": [
+    0.9026,
+    0.4645
+  ],
+  "V_minus10_dpar_only_sum_pm": [
+    0.5415,
+    0.2657
+  ],
+  "V_minus10_dperp_air_passivity_lhs_pm": -0.5648,
+  "V_minus10_dperp_only_air_pm": [
+    -0.9303,
+    -0.5298
+  ],
+  "V_minus10_dperp_only_sum_pm": [
+    -0.6647,
+    -0.3672
+  ],
+  "au111_charge_partitioning": {
+    "1.0": {
+      "f_SS": "0.53587688",
+      "lambda_TF_A": "0.58748881"
+    },
+    "6.9": {
+      "f_SS": "0.30533798",
+      "lambda_TF_A": "1.5432069"
+    },
+    "9.8": {
+      "f_SS": "0.26944571",
+      "lambda_TF_A": "1.8391309"
+    }
+  },
+  "complex_linearity_residuals_ueV_per_pm": {
+    "air_dpar": 1.7862,
+    "air_dperp": 8.438,
+    "glass_dpar": 1.0762,
+    "glass_dperp": 1.2356
+  },
+  "dimer_cond2_G10": 2.8014078226168775,
+  "dimer_cond2_G2": 6.162277660168379,
+  "nullspace_dim": 2,
+  "sensitivity_rank": 2,
+  "symmetric_gap_cancellation_exact": true,
+  "zurak_cl_dpar_Vplus10_sum_pm": [
+    -0.6089,
+    -0.0384
+  ],
+  "zurak_dft_dperp_Vplus10_air_pm": [
+    -0.9325,
+    -3.1695
+  ],
+  "zurak_dft_dperp_Vplus10_sum_pm": [
+    -0.6038,
+    -2.2671
+  ],
+  "zurak_exp_minus_cl_dperp_Vplus10_sum_pm": [
+    -0.0213,
+    0.2566
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "errata_count": 5,
+  "items": [
+    {
+      "exact": "C_pll = (eps_m - eps_+)/(eps_m - eps_d) = C_perp",
+      "impact": "Off by (eps_m - eps_d)^2 (85.344782x at eps_+=4, eps_d=2.25, Omega=0.3, Gamma=0.05); fails C_pll=1 limit when eps_+=eps_d.",
+      "location": "main.tex line 282, Eq. (13b)",
+      "printed": "C_pll = (eps_m - eps_+)(eps_m - eps_d)",
+      "source": "arXiv:2103.00162 (Mortensen et al., Nanophotonics 2021)"
+    },
+    {
+      "exact": "q->0 Drude 2DEG limit: d_par(w) = (1/(eps_d-eps_m)) * e^2*n_2D/(eps_0*m* w*(w+i*gamma_2D))",
+      "impact": "Diverges as w^-1 as w->0; at Au(111), 1.72 eV gives -286.4 pm vs exact +57.25 pm (5.00x, opposite sign).",
+      "location": "paper.tex line 406, Eq. (17b)",
+      "printed": "d_par(w) = -((eps_m+eps_d)/(eps_m-eps_d)) * v_phi / sqrt(w*(w+i*gamma_2D))",
+      "source": "arXiv:2009.10821 (Rodriguez Echarri et al., Optica 2021)"
+    },
+    {
+      "exact": "d_z J(z); subtracted sum rule with d_perp(inf); non-origin-invariant & violated by causal SRM/HDM on all w=i*kappa>0 and w<omega_*",
+      "impact": "Origin shift z->z-delta flips signs; causal SRM/HDM violates Eq.(4a) at 1.72 eV and everywhere on positive imaginary axis.",
+      "location": "main.tex lines 260, 437, 473-475; si.tex Eq. (S13)",
+      "printed": "d_x J(z) in Eq.(1); unsubtracted sum rule; unconditional Im(w d_perp [[1/eps]])>=0, Im(w d_par [[eps]])<=0",
+      "source": "arXiv:2409.16616 (Chen et al., 2024)"
+    },
+    {
+      "exact": "[[D_par]]; d_x J_y(x); r_p/r_s; i*omega; Re d_perp > 0",
+      "impact": "Sign typo on spill-out above plasma frequency plus four notation typos (distinct from PC-406 challenge #7703).",
+      "location": "Christensen.tex lines 47, 56, 63, 102, 162",
+      "printed": "[[D_perp]]; d_y J_y(x); r_p/r_p; I*omega; 'spills out above plasma freq (Re d_perp < 0)'",
+      "source": "arXiv:2503.00519 (Roadmap, Christensen et al., OME 2025)"
+    },
+    {
+      "exact": "main: Fig. 3d / Fig. 1e; SI: equation (S1.2); Fig. S1 panels a-g",
+      "impact": "Cross-reference typos only; mathematical core of Eqs. (5a)-(9) & Fig. S3b is internally consistent to 1-2%.",
+      "location": "main.tex line 256; SI line 201 & Fig. S1 caption",
+      "printed": "main: Fig. 2d / Fig. 1c; SI: 'equation (S1.13)' for sigma_s; Fig. S1 caption repeats panel 'e,' and omits 'g'",
+      "source": "arXiv:2307.01423 (Zurak et al., Sci. Adv. 2024)"
+    }
+  ]
+}

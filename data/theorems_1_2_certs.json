@@ -1,0 +1,66 @@
+{
+  "theorem1": {
+    "d_eff_origin_shift_residual": "0",
+    "gate_fsum_dd_par_inf": "eta/n0",
+    "gate_fsum_dd_perp_inf": "eta/n0",
+    "hdm_eq4a_at_1p72eV_eV_nm": "-0.0003371280788",
+    "hdm_eq4a_at_9p2eV_eV_nm": "71.8501911",
+    "hdm_hbar_beta_eV_nm": "0.7107557268",
+    "hdm_imag_axis_checks": [
+      {
+        "im_lhs_eV_nm": "-0.03927857908",
+        "kappa_eV": "0.5"
+      },
+      {
+        "im_lhs_eV_nm": "-0.1284371766",
+        "kappa_eV": "1.72"
+      },
+      {
+        "im_lhs_eV_nm": "-0.2624451328",
+        "kappa_eV": "5.0"
+      },
+      {
+        "im_lhs_eV_nm": "-0.108666937",
+        "kappa_eV": "20.0"
+      }
+    ],
+    "hdm_omega_star_eV": "9.020519272",
+    "kk_im_sum_rule_residual": 1.1113082070825359e-11,
+    "kk_im_sum_rule_target": 1.5707963267948966,
+    "kk_im_sum_rule_value": 1.5707963267837834,
+    "kk_re_sum_rule_residual": 6.555558293366546e-11,
+    "mortensen_13a_quad_diff": 1.1000840756007752e-61,
+    "mortensen_13b_cpar_minus_cperp": 0.0,
+    "mortensen_13b_dl_exact": "-0.3557377446-0.0110838170j",
+    "mortensen_13b_dl_printed": "-28.4124665206+10.7414170928j",
+    "mortensen_13b_ratio_abs": 85.34478228228228,
+    "mortensen_neg_z0_quad_diff": 0.0,
+    "origin_shift_counterex_lhs_eV_nm": "-0.05585853332",
+    "rp_linear_expansion_exact": "2*(em-ed)/(em+ed)**2*(em*dp+ed*dl)",
+    "srm_min_im_rp": 2.0739497710065808e-08
+  },
+  "theorem2": {
+    "complex_pole_gs_eq_gb_im_zero": true,
+    "deficit_factor_vs_jc": "10.0019",
+    "deficit_factor_vs_olmon": "15.1079",
+    "drude_2deg_au_im_ddpar_positive": 0.008280185075038242,
+    "drude_2deg_lhs_4b_verified": true,
+    "enz_a_crit_nm_inv": 0.3125,
+    "hdm_dln_dperp_dln_n0_1p72eV": -0.185361,
+    "hdm_dln_dperp_dln_n0_static": "-1/6",
+    "lorentzian_enz_quad_diff": 6.372367644529809e-58,
+    "max_narrow_ratio_jc_71meV": "0.082593323",
+    "max_narrow_ratio_olmon_47meV": "0.054678981",
+    "max_narrow_ratio_rad_330meV_gs0": -0.068116,
+    "narrow_ratio_au111_ss_83p7meV": -0.165275,
+    "narrow_ratio_exact_formula": "2*wr_r*(gb-gs)/(wr_r**2 + gb*(2*gs-gb)/4)",
+    "real_axis_trap_ratio": "-2*gb*wr_r/(gb**2 + 2*wr_r**2)",
+    "zurak_obs_ratio_1sigma": [
+      0.72,
+      0.952381
+    ],
+    "zurak_obs_ratio_3sigma_lo": 0.551724,
+    "zurak_obs_ratio_exact": "19/23",
+    "zurak_obs_ratio_float": 0.826087
+  }
+}
