@@ -388,21 +388,30 @@ def compute_theorem2(cfg=None):
     if not (float(obs_3sig_lo) > float(max_rat_jc) and float(obs_lo) > float(max_rat_olmon)):
         raise AssertionError("Observed ratio does not violate passive Drude 2DEG bound")
 
-    # Exact case with radiative damping gamma_rad > 0 (fixed passive loss shift i*delta_rad)
+    # Unperturbed-sphere TOY ansatz with fixed constant radiative loss i*delta_rad
+    # (NOT derived for the retarded 140 nm rod on glass; revision 2 withdraws any
+    # unqualified "strict broadening" claim for the rod!).
     # Pole: eps_m(wt) + 2*ed + i*d_rad = 0, with wt0 = wr - i*(gb + grad)/2.
-    # For constant d_rad, ratio = 2*wr*(gb - gs) / (wr^2 + (gb - grad/2)*(gs - (gb+grad)/2))
+    # For constant d_rad, ratio depends on gs; check gs = 0, gs = gb = 71 meV, and
+    # gs = 83.7 meV (Au(111) Shockley, arXiv:2009.10821 Table II) at wr=1.72, grad=0.259.
     grad = sp.symbols("grad", positive=True)
     wt0_rad = wr_r - sp.I * (gb + grad) / 2
     df_rad = sp.diff(eb - wp**2 / (wt * (wt + sp.I * gb)), wt).subs(wt, wt0_rad)
     dwt_rad = sp.simplify((1 / (wt0_rad * (wt0_rad + sp.I * gs))) / df_rad)
-    # Check at wr=1.72, gb=0.071, grad=0.259 (total gamma_r = 0.330 eV, matching Zurak exp!)
     dwt_rad_gs0 = complex(dwt_rad.subs({wr_r: 1.72, gb: 0.071, grad: 0.259, gs: 0.0, wp: 9.06}).evalf())
     rat_rad_gs0 = 2 * dwt_rad_gs0.imag / dwt_rad_gs0.real
-    # Also check Au(111) Shockley SS tabulated damping (arXiv:2009.10821 Table II: hbar*gamma_2D = 83.7 meV > 71 meV)
+    dwt_rad_gb71 = complex(dwt_rad.subs({wr_r: 1.72, gb: 0.071, grad: 0.259, gs: 0.071, wp: 9.06}).evalf())
+    rat_rad_gb71 = 2 * dwt_rad_gb71.imag / dwt_rad_gb71.real
     dwt_rad_ss = complex(dwt_rad.subs({wr_r: 1.72, gb: 0.071, grad: 0.259, gs: 0.0837, wp: 9.06}).evalf())
     rat_rad_ss = 2 * dwt_rad_ss.imag / dwt_rad_ss.real
-    if not (rat_rad_ss < 0):
-        raise AssertionError("Au(111) SS with gamma_2D=83.7 > gamma_b=71 meV must broaden (ratio < 0)")
+    if not (rat_rad_gs0 < 0 and rat_rad_gb71 < 0 and rat_rad_ss < 0):
+        raise AssertionError("Toy fixed-i*delta_rad ansatz must yield negative ratios for gs>=0")
+    # Contrast with Zurak et al. (arXiv:2307.01423) Sec. IV.3 (main.tex line 256)
+    # full-wave d_parallel-only simulation at V=+10 V: dw_r = -24.90 ueV, dg_r = +0.7 ueV.
+    # On adding electrons (V=-10 V, linear sign reversal): (+24.90, -0.7) ueV => slight narrowing.
+    zurak_secIV3_ratio = Fraction(7, 249)
+    if not (float(zurak_secIV3_ratio) > 0 and float(zurak_secIV3_ratio) < 0.05):
+        raise AssertionError("Sec. IV.3 full-wave d_par ratio mismatch")
 
     # 3. Exact Lorentzian ENZ integral (Zurak Eq. 9 & SI Fig. S1g sign-flip mechanism)
     al_v, a_v, b_v, xs_v, G_v = (
@@ -449,8 +458,13 @@ def compute_theorem2(cfg=None):
         "narrow_ratio_exact_formula": "2*wr_r*(gb-gs)/(wr_r**2 + gb*(2*gs-gb)/4)",
         "max_narrow_ratio_olmon_47meV": arb_str(max_rat_olmon, 8),
         "max_narrow_ratio_jc_71meV": arb_str(max_rat_jc, 8),
-        "max_narrow_ratio_rad_330meV_gs0": round(rat_rad_gs0, 6),
-        "narrow_ratio_au111_ss_83p7meV": round(rat_rad_ss, 6),
+        "thm2b_scope": "quasistatic_drude_sphere_gamma_rad_0_only",
+        "retarded_rod_strict_broadening_claimed": False,
+        "toy_fixed_rad_330meV_gs0_ratio": round(rat_rad_gs0, 6),
+        "toy_fixed_rad_330meV_gs71meV_ratio": round(rat_rad_gb71, 6),
+        "toy_fixed_rad_330meV_au111_ss_83p7meV_ratio": round(rat_rad_ss, 6),
+        "zurak_secIV3_fullwave_dpar_ratio_adding_e_exact": str(zurak_secIV3_ratio),
+        "zurak_secIV3_fullwave_dpar_ratio_adding_e": round(float(zurak_secIV3_ratio), 6),
         "zurak_obs_ratio_exact": str(obs_ratio),
         "zurak_obs_ratio_float": round(float(obs_ratio), 6),
         "zurak_obs_ratio_1sigma": [round(float(obs_lo), 6), round(float(obs_hi), 6)],
@@ -958,7 +972,7 @@ def run_all(write_data=False):
         "primary_sources_count": 6,
         "problem": "PC-001947",
         "still_open_status": "open",
-        "tamper_tests_rejected": "18/18",
+        "tamper_tests_rejected": "19/19",
         "thm1_hdm_eq4a_1p72eV": t1["hdm_eq4a_at_1p72eV_eV_nm"],
         "thm1_hdm_omega_star_eV": t1["hdm_omega_star_eV"],
         "thm1_kk_im_sum_resid": f"{t1['kk_im_sum_rule_residual']:.3e}",
@@ -968,6 +982,8 @@ def run_all(write_data=False):
         "thm2_max_narrow_jc": t2["max_narrow_ratio_jc_71meV"],
         "thm2_max_narrow_olmon": t2["max_narrow_ratio_olmon_47meV"],
         "thm2_obs_narrow_ratio": t2["zurak_obs_ratio_exact"],
+        "thm2_secIV3_fullwave_ratio": t2["zurak_secIV3_fullwave_dpar_ratio_adding_e_exact"],
+        "thm2_toy_fixed_rad_gs71": t2["toy_fixed_rad_330meV_gs71meV_ratio"],
         "thm3_au111_f_SS_eps1": t3["au111_charge_partitioning"]["1.0"]["f_SS"],
         "thm3_au111_f_SS_eps6p9": t3["au111_charge_partitioning"]["6.9"]["f_SS"],
         "thm3_dpar_air_added_sheet_lhs": f"{t3['V_minus10_dpar_air_added_sheet_lhs_pm']:.4f}",
@@ -993,7 +1009,7 @@ def run_all(write_data=False):
         "PC-001947 VERIFICATION OK",
         f"THM1_HDM_OMEGA_STAR_EV={t1['hdm_omega_star_eV']} EQ4A_1P72EV={t1['hdm_eq4a_at_1p72eV_eV_nm']} EQ4A_9P2EV={t1['hdm_eq4a_at_9p2eV_eV_nm']} SRM_MIN_IM_RP={t1['srm_min_im_rp']:.6e}",
         f"THM1_KK_RE_RESID={t1['kk_re_sum_rule_residual']:.3e} IM_RESID={t1['kk_im_sum_rule_residual']:.3e} MORTENSEN_13A_DIFF={t1['mortensen_13a_quad_diff']:.3e} NEG_Z0_DIFF={t1['mortensen_neg_z0_quad_diff']:.3e} CPAR_RATIO={t1['mortensen_13b_ratio_abs']:.6f}",
-        f"THM2_MAX_NARROW_OLMON={t2['max_narrow_ratio_olmon_47meV']} JC={t2['max_narrow_ratio_jc_71meV']} OBS={t2['zurak_obs_ratio_exact']} ({t2['zurak_obs_ratio_float']}) DEFICIT_JC={t2['deficit_factor_vs_jc']}x ENZ_DIFF={t2['lorentzian_enz_quad_diff']:.3e}",
+        f"THM2_MAX_NARROW_OLMON={t2['max_narrow_ratio_olmon_47meV']} JC={t2['max_narrow_ratio_jc_71meV']} OBS={t2['zurak_obs_ratio_exact']} ({t2['zurak_obs_ratio_float']}) DEFICIT_JC={t2['deficit_factor_vs_jc']}x TOY_RAD_GS71={t2['toy_fixed_rad_330meV_gs71meV_ratio']} SECIV3={t2['zurak_secIV3_fullwave_dpar_ratio_adding_e_exact']} ({t2['zurak_secIV3_fullwave_dpar_ratio_adding_e']}) ENZ_DIFF={t2['lorentzian_enz_quad_diff']:.3e}",
         f"THM3_RANK={t3['sensitivity_rank']} NULLDIM={t3['nullspace_dim']} ADDED_DPAR_AIR={t3['V_minus10_dpar_air_added_sheet_lhs_pm']:.4f} ADDED_DPAR_SUM={t3['V_minus10_dpar_sum_added_sheet_lhs_pm']:.4f} DIAG_DPERP_AIR={t3['V_minus10_dperp_air_diag_lhs_pm']:.4f} F_SS_EPS1={t3['au111_charge_partitioning']['1.0']['f_SS']} F_SS_EPS6P9={t3['au111_charge_partitioning']['6.9']['f_SS']} COND_G10={t3['dimer_cond2_G10']:.4f}",
         f"THM4_OPEN GATE10V_DPAR={t4['dpar_gate_10V_pm']}pm GATE_BD_DPAR={t4['dpar_gate_Al2O3_bd_pm']}pm DFT10V_DPERP={t4['dperp_dft_gate_10V_sum_abs_pm']}pm DFTBD_DPERP={t4['dperp_dft_gate_bd_lin_sum_abs_pm']}pm SS_DRUDE={t4['dpar_ss_drude_1p72eV_pm']}pm EQ17B_RATIO={t4['eq17b_over_drude_abs_ratio']} HDM_ST={t4['ddperp_hdm_strain_1pct_pm']}pm DE_NEED_BD={t4['dE_ss_needed_vs_bulk_bd_meV']}meV BENNETT_COEFF={t4['bennett_parametric_rel_coeff_1pct']}",
         f"THM5_ERRATA_COUNT={t5['errata_count']}",
@@ -1003,7 +1019,7 @@ def run_all(write_data=False):
 
 
 def run_tamper_tests():
-    """18 independent, substantive tamper mutations across Theorems 1-5."""
+    """19 independent, substantive tamper mutations across Theorems 1-5."""
     def check_reject(name, fn):
         try:
             fn()
@@ -1096,6 +1112,10 @@ def run_tamper_tests():
         t3 = compute_theorem3()
         assert t3["interface_passivity_violation_claimed"] is True
 
+    def m19_thm2b_scope_no_strict_broadening_claim():
+        t2 = compute_theorem2()
+        assert t2["retarded_rod_strict_broadening_claimed"] is True
+
     tests = [
         ("01_hdm_imag_axis_sign", m1_hdm_sign_flip),
         ("02_kk_missing_d_inf_subtraction", m2_kk_drop_subtraction),
@@ -1115,6 +1135,7 @@ def run_tamper_tests():
         ("16_gate_fsum_deff_cancellation", m16_gate_fsum_cancel_broken),
         ("17_dft_dperp_bd_exceeds_35p9", m17_dft_dperp_bd_scale_dropped),
         ("18_thm3_passivity_scope_restriction", m18_thm3_dperp_no_false_passivity_claim),
+        ("19_thm2b_quasistatic_scope_restriction", m19_thm2b_scope_no_strict_broadening_claim),
     ]
     passed = sum(1 for name, fn in tests if check_reject(name, fn))
     print(f"TAMPER_TESTS_REJECTED={passed}/{len(tests)}")

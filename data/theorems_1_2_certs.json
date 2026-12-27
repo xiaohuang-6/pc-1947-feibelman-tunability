@@ -51,16 +51,21 @@
     "lorentzian_enz_quad_diff": 6.372367644529809e-58,
     "max_narrow_ratio_jc_71meV": "0.082593323",
     "max_narrow_ratio_olmon_47meV": "0.054678981",
-    "max_narrow_ratio_rad_330meV_gs0": -0.068116,
-    "narrow_ratio_au111_ss_83p7meV": -0.165275,
     "narrow_ratio_exact_formula": "2*wr_r*(gb-gs)/(wr_r**2 + gb*(2*gs-gb)/4)",
     "real_axis_trap_ratio": "-2*gb*wr_r/(gb**2 + 2*wr_r**2)",
+    "retarded_rod_strict_broadening_claimed": false,
+    "thm2b_scope": "quasistatic_drude_sphere_gamma_rad_0_only",
+    "toy_fixed_rad_330meV_au111_ss_83p7meV_ratio": -0.165275,
+    "toy_fixed_rad_330meV_gs0_ratio": -0.068116,
+    "toy_fixed_rad_330meV_gs71meV_ratio": -0.150454,
     "zurak_obs_ratio_1sigma": [
       0.72,
       0.952381
     ],
     "zurak_obs_ratio_3sigma_lo": 0.551724,
     "zurak_obs_ratio_exact": "19/23",
-    "zurak_obs_ratio_float": 0.826087
+    "zurak_obs_ratio_float": 0.826087,
+    "zurak_secIV3_fullwave_dpar_ratio_adding_e": 0.028112,
+    "zurak_secIV3_fullwave_dpar_ratio_adding_e_exact": "7/249"
   }
 }
