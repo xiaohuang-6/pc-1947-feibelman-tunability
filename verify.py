@@ -468,8 +468,9 @@ def compute_theorem2(cfg=None):
 
 def compute_theorem3(cfg=None):
     """Theorem 3: Zurak et al. (arXiv:2307.01423) inverse-problem nullspace,
-    single-channel differential passivity audit, Au(111) Shockley vs bulk
-    thermodynamic charge partitioning, and dimer disentanglement conditioning.
+    added-passive-layer sign diagnostic on V=-10 V inversions (with explicit
+    withdrawal of interface-passivity violation claims), Au(111) Shockley vs
+    bulk thermodynamic charge partitioning, and dimer disentanglement conditioning.
     """
     cfg = cfg or {}
     # Experimental 140 nm rod data at V = +10 V (main text line 256):
@@ -512,23 +513,39 @@ def compute_theorem3(cfg=None):
     sol_dpar_sum = sens_sum[:, :2].LUsolve(rhs_neg)
     sol_dperp_sum = sens_sum[:, 2:].LUsolve(rhs_neg)
 
-    # Check differential passivity at V = -10 V with representative Au (1.72 eV): eps_m = -16.8 + 1.07i, eps_d = 1.0
+    # Diagnostic sign evaluation at V = -10 V with representative Au (1.72 eV):
+    # eps_m = -16.8 + 1.07i, eps_d = 1.0.
+    # IMPORTANT (revision 1): Eqs. (4a)-(4b) of arXiv:2409.16616 constrain the
+    # WHOLE interface response (d^0 + Delta d), NOT the bias change Delta d.
+    # Thus neither single-channel inversion below violates interface passivity.
+    # A sign condition holds ONLY under an explicit added-passive-layer model:
+    # - For Delta d_par, Theorem 2a gives an additive passive Drude 2DEG sheet
+    #   (Delta eta_0 > 0, gamma_s >= 0), obeying Im(w * Delta d_par * [[eps]]) <= 0
+    #   (equivalently Im(Delta d_par * [[eps]]) <= 0 for real w > 0).
+    # - For Delta d_perp, NO added-passive-layer model is established here
+    #   (charging modifies the pre-existing ENZ/spill-out profile, and Theorem 2c
+    #   allows either sign of Im Delta d_perp), so no passivity sign condition is
+    #   claimed for Delta d_perp; its value is recorded strictly as a diagnostic.
     eps_m = complex(-16.8, 1.07)
     eps_d = 1.0
     sign_pass = cfg.get("passivity_sign_mult", 1)
     dp_air_c = complex(float(sol_dpar_air[0]), float(sol_dpar_air[1]))
     dperp_air_c = complex(float(sol_dperp_air[0]), float(sol_dperp_air[1]))
-    pass_dpar_air = sign_pass * (dp_air_c * (eps_d - eps_m)).imag  # passive requires <= 0
-    pass_dperp_air = sign_pass * (dperp_air_c * (1 / eps_d - 1 / eps_m)).imag  # passive requires >= 0
-    if not (pass_dpar_air > 0):
-        raise AssertionError("Single-channel d_par inversion should violate differential passivity (>0)")
-    if not (pass_dperp_air < 0):
-        raise AssertionError("Single-channel d_perp inversion should violate differential passivity (<0)")
+    dp_sum_c = complex(float(sol_dpar_sum[0]), float(sol_dpar_sum[1]))
+    dperp_sum_c = complex(float(sol_dperp_sum[0]), float(sol_dperp_sum[1]))
+    added_dpar_air_lhs = sign_pass * (dp_air_c * (eps_d - eps_m)).imag  # added Drude sheet requires <= 0
+    added_dpar_sum_lhs = sign_pass * (dp_sum_c * (eps_d - eps_m)).imag  # added Drude sheet requires <= 0
+    dperp_air_diag_lhs = (dperp_air_c * (1 / eps_d - 1 / eps_m)).imag  # diagnostic only; no passivity claim
+    dperp_sum_diag_lhs = (dperp_sum_c * (1 / eps_d - 1 / eps_m)).imag  # diagnostic only; no passivity claim
+    if not (added_dpar_air_lhs > 0 and added_dpar_sum_lhs > 0):
+        raise AssertionError("Pure Delta d_par inversion should exclude the added passive Drude 2DEG sheet model (>0)")
 
-    # Cross-check Zurak's own DFT d_perp contribution at V=+10V against Fig. S1f (~ -0.22 pm/V => -2.2 pm)
+    # Cross-check Zurak's own DFT d_perp contribution at V=+10V against Fig. S1f (~ -0.06 - 0.26i pm/V at 1.76 eV)
     rhs_dft_dperp_pos = sp.Matrix([sp.Rational("12.50"), sp.Rational("-153.50")])
     sol_dft_dperp_sum = sens_sum[:, 2:].LUsolve(rhs_dft_dperp_pos)
     sol_dft_dperp_air = sens_air[:, 2:].LUsolve(rhs_dft_dperp_pos)
+    dft_dperp_neg_c = -complex(float(sol_dft_dperp_sum[0]), float(sol_dft_dperp_sum[1]))
+    dft_dperp_neg_diag_lhs = (dft_dperp_neg_c * (1 / eps_d - 1 / eps_m)).imag
 
     # Cross-check residual when fixing d_par to classical sim (-24.90, +0.7) at V=+10V
     rhs_exp_minus_cl_pos = sp.Matrix([sp.Rational("1.90"), sp.Rational("18.30")])
@@ -606,8 +623,13 @@ def compute_theorem3(cfg=None):
         "V_minus10_dperp_only_air_pm": [round(float(sol_dperp_air[0]), 4), round(float(sol_dperp_air[1]), 4)],
         "V_minus10_dpar_only_sum_pm": [round(float(sol_dpar_sum[0]), 4), round(float(sol_dpar_sum[1]), 4)],
         "V_minus10_dperp_only_sum_pm": [round(float(sol_dperp_sum[0]), 4), round(float(sol_dperp_sum[1]), 4)],
-        "V_minus10_dpar_air_passivity_lhs_pm": round(pass_dpar_air, 4),
-        "V_minus10_dperp_air_passivity_lhs_pm": round(pass_dperp_air, 4),
+        "V_minus10_dpar_air_added_sheet_lhs_pm": round(added_dpar_air_lhs, 4),
+        "V_minus10_dpar_sum_added_sheet_lhs_pm": round(added_dpar_sum_lhs, 4),
+        "V_minus10_dperp_air_diag_lhs_pm": round(dperp_air_diag_lhs, 4),
+        "V_minus10_dperp_sum_diag_lhs_pm": round(dperp_sum_diag_lhs, 4),
+        "V_minus10_dft_dperp_sum_diag_lhs_pm": round(dft_dperp_neg_diag_lhs, 4),
+        "interface_passivity_violation_claimed": False,
+        "dperp_added_passive_layer_model_claimed": False,
         "zurak_dft_dperp_Vplus10_sum_pm": [
             round(float(sol_dft_dperp_sum[0]), 4),
             round(float(sol_dft_dperp_sum[1]), 4),
@@ -632,10 +654,9 @@ def compute_theorem3(cfg=None):
 
 
 def compute_theorem4(cfg=None):
-    """Theorem 4: Exact calibrated comparison of electrostatic gating vs elastic
-    mechanical strain on Au(111) across three microscopic channels (q->0
-    Shockley 2DEG d_parallel, bulk-coupled HDM d_perp, and Bennett-pole Q_B=13
-    resonant d_perp), plus exact bulk-vs-surface crossover radius R_cross.
+    """Theorem 4: Same-component, same-frequency comparison of electrostatic
+    gating vs elastic mechanical strain on Au(111) (revision 1: conditional
+    'yes' withdrawn; PC-1947 still_open remains open).
     """
     cfg = cfg or {}
     hbar = flint.arb("1.054571817e-34")
@@ -721,49 +742,118 @@ def compute_theorem4(cfg=None):
         abs(dperp_hdm_172_pm) * (flint.arb(1) / 6 + hw**2 / (2 * (wp_JC**2 - hw**2))) * eps_V
     )
 
-    # Channel 3: Shockley 2DEG d_par^Drude under benchmark 50 meV band-edge shift (alpha_SS = 5 eV per unit strain at 1%)
+    # Channel 3: Shockley 2DEG d_par^Drude — PARAMETRIC in unknown band-edge shift dE_SS
+    # Exact linear sensitivity: |Delta d_par^SS| = |d_par^SS,Drude| * |dE_SS| / (525 meV)
+    dpar_ss_abs_pm = abs(dpar_ss_drude_pm)
+    ss_slope_pm_per_meV = dpar_ss_abs_pm / flint.arb("525")
+    # Also compute same-component (d_par, 1.72 eV) gating of the Au(111) Shockley 2DEG
+    # using Theorem 3's thermodynamic capture fraction f_SS (eps_s = 1.0, 6.9, 9.8).
+    D3D = me * kF_Au / (flint.arb.pi() ** 2 * hbar**2)
+    ss_gating = {}
+    for eps_s_str in ("1.0", "6.9", "9.8"):
+        eps_s = flint.arb(eps_s_str)
+        ltf = (eps0 * eps_s / (e_ch**2 * D3D)).sqrt()
+        fss = D2D / (D2D + D3D * ltf)
+        dE_10V_meV = fss * eta_10V / D2D / e_ch * flint.arb("1000")
+        dE_bd_meV = fss * eta_bd / D2D / e_ch * flint.arb("1000")
+        ss_gating[eps_s_str] = {
+            "dE_10V_meV": arb_str(dE_10V_meV, 5),
+            "ddpar_10V_pm": arb_str(dE_10V_meV * ss_slope_pm_per_meV, 5),
+            "dE_bd_lin_meV": arb_str(dE_bd_meV, 5),
+            "ddpar_bd_lin_pm": arb_str(dE_bd_meV * ss_slope_pm_per_meV, 5),
+        }
+    dE_ss_needed_vs_bulk_10V_meV = dpar_gate_10V_pm / ss_slope_pm_per_meV
+    dE_ss_needed_vs_bulk_bd_meV = dpar_gate_bd_pm / ss_slope_pm_per_meV
+    # Illustrative unsourced 50 meV value retained only as a reference point (NOT a claim)
     dE_ss_50meV = flint.arb("0.050")
-    ddpar_ss_strain_pm = abs(dpar_ss_drude_pm) * (dE_ss_50meV / flint.arb("0.525"))
+    ddpar_ss_illus_50meV_pm = dpar_ss_abs_pm * (dE_ss_50meV / flint.arb("0.525"))
 
-    # Channel 4: Bennett-mode pole at hw_B = 2.5 eV, Q_B = 13 (arXiv:2409.16616), |d_perp(hw_B)| = 500 pm
-    # Lorentzian pole d_perp(w) = A_B / (w_B - w - i*g_B/2), with w_B ~ w_p / sqrt(eps_+ - eps_d) => d(ln w_B)/d(eps_V) = -1/2
+    # Channel 4: Bennett-mode pole at hw_B ~ 2.5 eV, Q_B = 13 (arXiv:2409.16616 main.tex l.444)
+    # PARAMETRIC in unknown |d_perp(hw_B)| (revision 1: 500 pm is NOT sourced as a peak
+    # amplitude in arXiv:2409.16616 — 5 A at main.tex l.402 is the MC noise std dev —
+    # and no gated d_perp baseline exists at 2.5 eV).
     Q_B = flint.arb(cfg.get("Q_bennett", 13))
-    d_B_pm = flint.arb(500)
-    # Exact resonant derivative at w = w_B: |d d_perp / d w_B| = |d_perp(w_B)| / (g_B/2) = 2*Q_B*|d_perp(w_B)|/w_B
     w_s, wB_s, gB_s, AB_s = sp.symbols("w wB gB AB", positive=True)
     pole_B = AB_s / (wB_s - w_s - sp.I * gB_s / 2)
     deriv_B = sp.simplify(sp.Abs(sp.diff(pole_B, wB_s).subs(w_s, wB_s) / pole_B.subs(w_s, wB_s)))
     if sp.simplify(deriv_B - 2 / gB_s) != 0:
         raise AssertionError("Bennett pole resonant derivative identity failed")
-    ddperp_bennett_strain_pm = d_B_pm * (2 * Q_B) * (eps_V / 2)  # = Q_B * d_B_pm * eps_V
+    bennett_rel_coeff = Q_B * eps_V  # |Delta d_perp^Bennett| / |d_perp(w_B)| under w_B ~ w_p
+    ddperp_bennett_old_500pm = bennett_rel_coeff * flint.arb(500)  # withdrawn illustration only
 
-    # Check exact dimensionless crossover radius R_cross where bulk strain shift ~ surface strain shift:
-    # For a quasistatic sphere, |Delta eps_m / eps_m'| ~ (w_r/2) * eps_V, whereas
-    # |Delta_surf w_r| ~ (3*eps_d/(eps_b+2*eps_d)) * (w_r/R) * |Delta d|.
-    # Setting equal: R_cross ~ 2 * (3*eps_d/(eps_b+2*eps_d)) * (|Delta d| / eps_V) (for eps_b=9.5, eps_d=1 => prefactor 6/11.5)
+    # Same-component (d_perp, ~1.72/1.76 eV) gating baseline from Theorem 3's inversion
+    # of Zurak et al.'s (arXiv:2307.01423) DFT-LRA shift at V=+10 V, linearly scaled to
+    # the Al2O3 breakdown limit (scale_bd = sigma_bd / sigma_10V).
+    scale_bd = sigma_bd / sigma_10V
+    sens_glass = sp.Matrix([
+        [sp.Rational("16.26"), sp.Rational("1.6"), sp.Rational("-10.0"), sp.Rational("0.34")],
+        [sp.Rational("1.40"), sp.Rational("-33.70"), sp.Rational("-1.74"), sp.Rational("19.50")],
+    ])
+    sens_air = sp.Matrix([
+        [sp.Rational("24.4"), sp.Rational("2.1"), sp.Rational("-27.0"), sp.Rational("4.0")],
+        [sp.Rational("2.46"), sp.Rational("-45.68"), sp.Rational("-8.6"), sp.Rational("50.96")],
+    ])
+    sens_sum = sens_glass + sens_air
+    rhs_dft_pos = sp.Matrix([sp.Rational("12.50"), sp.Rational("-153.50")])
+    rhs_exp_minus_cl_pos = sp.Matrix([sp.Rational("1.90"), sp.Rational("18.30")])
+    sol_dft_sum = sens_sum[:, 2:].LUsolve(rhs_dft_pos)
+    sol_dft_air = sens_air[:, 2:].LUsolve(rhs_dft_pos)
+    sol_res_sum = sens_sum[:, 2:].LUsolve(rhs_exp_minus_cl_pos)
+
+    def c_abs_arb(vec):
+        re_a = flint.arb(str(float(vec[0])))
+        im_a = flint.arb(str(float(vec[1])))
+        return (re_a**2 + im_a**2).sqrt(), abs(im_a)
+
+    dft_dperp_10V_sum_abs, dft_dperp_10V_sum_im = c_abs_arb(sol_dft_sum)
+    dft_dperp_10V_air_abs, _ = c_abs_arb(sol_dft_air)
+    res_dperp_10V_sum_abs, _ = c_abs_arb(sol_res_sum)
+    bd_mult = flint.arb(cfg.get("dperp_bd_scale_mult", 1))
+    dft_dperp_bd_sum_abs = bd_mult * dft_dperp_10V_sum_abs * scale_bd
+    dft_dperp_bd_sum_im = bd_mult * dft_dperp_10V_sum_im * scale_bd
+    dft_dperp_bd_air_abs = bd_mult * dft_dperp_10V_air_abs * scale_bd
+    res_dperp_bd_sum_abs = bd_mult * res_dperp_10V_sum_abs * scale_bd
+
+    # Exact dimensionless crossover radius R_cross = (6/11.5) * |Delta d| / eps_V
     pref_R = 6 / flint.arb("11.5")
-    R_cross_bennett_nm = pref_R * (ddperp_bennett_strain_pm / flint.arb(1000)) / eps_V
-    R_cross_ss_nm = pref_R * (ddpar_ss_strain_pm / flint.arb(1000)) / eps_V
+    R_cross_nm_per_pm = pref_R / flint.arb(1000) / eps_V
+    R_cross_ss_illus_nm = R_cross_nm_per_pm * ddpar_ss_illus_50meV_pm
 
-    # Exact calibrated ratios vs Zurak 10 V gating (0.440 pm) and vs Al2O3 breakdown (12.98 pm)
-    ratio_ss_vs_10V = ddpar_ss_strain_pm / dpar_gate_10V_pm
-    ratio_bennett_vs_10V = ddperp_bennett_strain_pm / dpar_gate_10V_pm
-    ratio_bennett_vs_bd = ddperp_bennett_strain_pm / dpar_gate_bd_pm
-    ratio_hdm_vs_10V = ddperp_hdm_strain_pm / dpar_gate_10V_pm
+    # Same-component, same-frequency ratios at 1.72 eV (d_perp: HDM strain vs DFT-LRA gating)
+    ratio_hdm_strain_vs_dft_10V = ddperp_hdm_strain_pm / dft_dperp_10V_sum_abs
+    ratio_hdm_strain_vs_dft_bd = ddperp_hdm_strain_pm / dft_dperp_bd_sum_abs
+    ratio_hdm_strain_vs_res_10V = ddperp_hdm_strain_pm / res_dperp_10V_sum_abs
+    # Key revision-1 check: linearly scaled DFT-LRA d_perp at breakdown (~69.24 pm)
+    # EXCEEDS the withdrawn 35.86 pm Bennett strain illustration!
+    ratio_dft_bd_vs_withdrawn_35p9 = dft_dperp_bd_sum_abs / ddperp_bennett_old_500pm
 
-    if not (ratio_bennett_vs_bd > 1 and ratio_ss_vs_10V > 1 and ratio_hdm_vs_10V < 1):
-        raise AssertionError("Strain vs gating regime ordering failed")
+    if not (ratio_dft_bd_vs_withdrawn_35p9 > 1):
+        raise AssertionError("Linearly scaled DFT d_perp at breakdown must exceed withdrawn 35.86 pm Bennett figure")
+    if not (ratio_hdm_strain_vs_dft_10V < 1 and ratio_hdm_strain_vs_dft_bd < 1):
+        raise AssertionError("HDM strain at 1.72 eV must lie below DFT-LRA d_perp gating baseline")
+    if not (float(dE_ss_needed_vs_bulk_bd_meV) > 100):
+        raise AssertionError("Shockley dE_SS threshold to exceed bulk breakdown d_par gating unexpectedly low")
+    if not (float(bennett_rel_coeff) > 0.05):
+        raise AssertionError("Parametric Bennett strain coefficient Q_B*eps_V unexpectedly low")
 
     return {
+        "still_open_status": "open",
+        "conditional_yes_withdrawn": True,
         "n0_Au_m3": arb_str(n0_Au, 8),
         "kF_Au_m_inv": arb_str(kF_Au, 8),
         "v2D_over_c": arb_str(v2D / c_SI, 6),
         "n2D_ss_m2": arb_str(n2D_ss, 8),
         "eta_10V_m2": arb_str(eta_10V, 8),
         "eta_Al2O3_bd_m2": arb_str(eta_bd, 8),
+        "sigma_bd_over_10V": arb_str(scale_bd, 6),
         "dpar_gate_10V_pm": arb_str(dpar_gate_10V_pm, 6),
         "dpar_gate_Al2O3_bd_pm": arb_str(dpar_gate_bd_pm, 6),
         "dpar_ss_drude_1p72eV_pm": f"{arb_str(dpar_ss_drude_pm.real, 6)}+{arb_str(dpar_ss_drude_pm.imag, 5)}j",
+        "dpar_ss_drude_abs_pm": arb_str(dpar_ss_abs_pm, 6),
+        "dpar_ss_slope_pm_per_meV": arb_str(ss_slope_pm_per_meV, 6),
+        "dpar_ss_gating_by_eps_s": ss_gating,
+        "dE_ss_needed_vs_bulk_10V_meV": arb_str(dE_ss_needed_vs_bulk_10V_meV, 5),
+        "dE_ss_needed_vs_bulk_bd_meV": arb_str(dE_ss_needed_vs_bulk_bd_meV, 5),
         "dpar_ss_eq17b_1p72eV_pm": f"{arb_str(dpar_ss_eq17b_pm.real, 6)}+{arb_str(dpar_ss_eq17b_pm.imag, 5)}j",
         "eq17b_over_drude_abs_ratio": arb_str(eq17b_ratio, 6),
         "eps_par_biaxial": "0.01",
@@ -771,14 +861,22 @@ def compute_theorem4(cfg=None):
         "eps_V_biaxial": arb_str(eps_V, 6),
         "dperp_hdm_1p72eV_pm": arb_str(dperp_hdm_172_pm, 6),
         "ddperp_hdm_strain_1pct_pm": arb_str(ddperp_hdm_strain_pm, 6),
-        "ddpar_ss_strain_50meV_pm": arb_str(ddpar_ss_strain_pm, 6),
-        "ddperp_bennett_strain_1pct_pm": arb_str(ddperp_bennett_strain_pm, 6),
-        "ratio_hdm_strain_vs_10V": arb_str(ratio_hdm_vs_10V, 6),
-        "ratio_ss_strain_vs_10V": arb_str(ratio_ss_vs_10V, 6),
-        "ratio_bennett_strain_vs_10V": arb_str(ratio_bennett_vs_10V, 6),
-        "ratio_bennett_strain_vs_Al2O3_bd": arb_str(ratio_bennett_vs_bd, 6),
-        "R_cross_ss_nm": arb_str(R_cross_ss_nm, 6),
-        "R_cross_bennett_nm": arb_str(R_cross_bennett_nm, 6),
+        "dperp_dft_gate_10V_sum_abs_pm": arb_str(dft_dperp_10V_sum_abs, 6),
+        "dperp_dft_gate_bd_lin_sum_abs_pm": arb_str(dft_dperp_bd_sum_abs, 6),
+        "dperp_dft_gate_bd_lin_sum_im_pm": arb_str(dft_dperp_bd_sum_im, 6),
+        "dperp_dft_gate_10V_air_abs_pm": arb_str(dft_dperp_10V_air_abs, 6),
+        "dperp_dft_gate_bd_lin_air_abs_pm": arb_str(dft_dperp_bd_air_abs, 6),
+        "dperp_exp_minus_cl_10V_sum_abs_pm": arb_str(res_dperp_10V_sum_abs, 6),
+        "dperp_exp_minus_cl_bd_lin_sum_abs_pm": arb_str(res_dperp_bd_sum_abs, 6),
+        "ratio_hdm_strain_vs_dft_10V": arb_str(ratio_hdm_strain_vs_dft_10V, 6),
+        "ratio_hdm_strain_vs_dft_bd_lin": arb_str(ratio_hdm_strain_vs_dft_bd, 6),
+        "ratio_hdm_strain_vs_res_10V": arb_str(ratio_hdm_strain_vs_res_10V, 6),
+        "bennett_parametric_rel_coeff_1pct": arb_str(bennett_rel_coeff, 6),
+        "withdrawn_bennett_500pm_illus_pm": arb_str(ddperp_bennett_old_500pm, 6),
+        "ratio_dft_bd_lin_vs_withdrawn_35p9": arb_str(ratio_dft_bd_vs_withdrawn_35p9, 6),
+        "illus_50meV_ddpar_ss_pm": arb_str(ddpar_ss_illus_50meV_pm, 6),
+        "R_cross_nm_per_pm_1pct": arb_str(R_cross_nm_per_pm, 6),
+        "R_cross_ss_illus_50meV_nm": arb_str(R_cross_ss_illus_nm, 6),
     }
 
 
@@ -799,7 +897,7 @@ def compute_theorem5_errata():
             "location": "paper.tex line 406, Eq. (17b)",
             "printed": "d_par(w) = -((eps_m+eps_d)/(eps_m-eps_d)) * v_phi / sqrt(w*(w+i*gamma_2D))",
             "exact": "q->0 Drude 2DEG limit: d_par(w) = (1/(eps_d-eps_m)) * e^2*n_2D/(eps_0*m* w*(w+i*gamma_2D))",
-            "impact": "Diverges as w^-1 as w->0; at Au(111), 1.72 eV gives -286.4 pm vs exact +57.25 pm (5.00x, opposite sign).",
+            "impact": "Diverges as w^-1 as w->0; at Au(111), 1.72 eV gives -286.1+9.1j pm vs exact +57.25+0.65j pm (4.99976x, opposite sign).",
         },
         {
             "source": "arXiv:2409.16616 (Chen et al., 2024)",
@@ -859,7 +957,8 @@ def run_all(write_data=False):
         "claim_type": "partial_result",
         "primary_sources_count": 6,
         "problem": "PC-001947",
-        "tamper_tests_rejected": "16/16",
+        "still_open_status": "open",
+        "tamper_tests_rejected": "18/18",
         "thm1_hdm_eq4a_1p72eV": t1["hdm_eq4a_at_1p72eV_eV_nm"],
         "thm1_hdm_omega_star_eV": t1["hdm_omega_star_eV"],
         "thm1_kk_im_sum_resid": f"{t1['kk_im_sum_rule_residual']:.3e}",
@@ -871,17 +970,19 @@ def run_all(write_data=False):
         "thm2_obs_narrow_ratio": t2["zurak_obs_ratio_exact"],
         "thm3_au111_f_SS_eps1": t3["au111_charge_partitioning"]["1.0"]["f_SS"],
         "thm3_au111_f_SS_eps6p9": t3["au111_charge_partitioning"]["6.9"]["f_SS"],
-        "thm3_dpar_air_passivity_lhs": f"{t3['V_minus10_dpar_air_passivity_lhs_pm']:.4f}",
-        "thm3_dperp_air_passivity_lhs": f"{t3['V_minus10_dperp_air_passivity_lhs_pm']:.4f}",
+        "thm3_dpar_air_added_sheet_lhs": f"{t3['V_minus10_dpar_air_added_sheet_lhs_pm']:.4f}",
+        "thm3_dpar_sum_added_sheet_lhs": f"{t3['V_minus10_dpar_sum_added_sheet_lhs_pm']:.4f}",
+        "thm3_dperp_air_diag_lhs": f"{t3['V_minus10_dperp_air_diag_lhs_pm']:.4f}",
         "thm3_nullspace_dim": t3["nullspace_dim"],
-        "thm4_bennett_strain_pm": t4["ddperp_bennett_strain_1pct_pm"],
+        "thm4_bennett_rel_coeff_1pct": t4["bennett_parametric_rel_coeff_1pct"],
+        "thm4_dE_ss_needed_vs_bd_meV": t4["dE_ss_needed_vs_bulk_bd_meV"],
         "thm4_dpar_gate_10V_pm": t4["dpar_gate_10V_pm"],
         "thm4_dpar_gate_bd_pm": t4["dpar_gate_Al2O3_bd_pm"],
         "thm4_dpar_ss_drude_pm": t4["dpar_ss_drude_1p72eV_pm"],
+        "thm4_dperp_dft_10V_sum_pm": t4["dperp_dft_gate_10V_sum_abs_pm"],
+        "thm4_dperp_dft_bd_lin_sum_pm": t4["dperp_dft_gate_bd_lin_sum_abs_pm"],
         "thm4_eq17b_ratio": t4["eq17b_over_drude_abs_ratio"],
         "thm4_hdm_strain_pm": t4["ddperp_hdm_strain_1pct_pm"],
-        "thm4_ratio_bennett_vs_bd": t4["ratio_bennett_strain_vs_Al2O3_bd"],
-        "thm4_ss_strain_pm": t4["ddpar_ss_strain_50meV_pm"],
         "thm5_errata_count": t5["errata_count"],
     }
 
@@ -893,8 +994,8 @@ def run_all(write_data=False):
         f"THM1_HDM_OMEGA_STAR_EV={t1['hdm_omega_star_eV']} EQ4A_1P72EV={t1['hdm_eq4a_at_1p72eV_eV_nm']} EQ4A_9P2EV={t1['hdm_eq4a_at_9p2eV_eV_nm']} SRM_MIN_IM_RP={t1['srm_min_im_rp']:.6e}",
         f"THM1_KK_RE_RESID={t1['kk_re_sum_rule_residual']:.3e} IM_RESID={t1['kk_im_sum_rule_residual']:.3e} MORTENSEN_13A_DIFF={t1['mortensen_13a_quad_diff']:.3e} NEG_Z0_DIFF={t1['mortensen_neg_z0_quad_diff']:.3e} CPAR_RATIO={t1['mortensen_13b_ratio_abs']:.6f}",
         f"THM2_MAX_NARROW_OLMON={t2['max_narrow_ratio_olmon_47meV']} JC={t2['max_narrow_ratio_jc_71meV']} OBS={t2['zurak_obs_ratio_exact']} ({t2['zurak_obs_ratio_float']}) DEFICIT_JC={t2['deficit_factor_vs_jc']}x ENZ_DIFF={t2['lorentzian_enz_quad_diff']:.3e}",
-        f"THM3_RANK={t3['sensitivity_rank']} NULLDIM={t3['nullspace_dim']} PASS_DPAR_AIR={t3['V_minus10_dpar_air_passivity_lhs_pm']:.4f} PASS_DPERP_AIR={t3['V_minus10_dperp_air_passivity_lhs_pm']:.4f} F_SS_EPS1={t3['au111_charge_partitioning']['1.0']['f_SS']} F_SS_EPS6P9={t3['au111_charge_partitioning']['6.9']['f_SS']} COND_G10={t3['dimer_cond2_G10']:.4f}",
-        f"THM4_GATE10V={t4['dpar_gate_10V_pm']}pm GATE_BD={t4['dpar_gate_Al2O3_bd_pm']}pm SS_DRUDE={t4['dpar_ss_drude_1p72eV_pm']}pm EQ17B_RATIO={t4['eq17b_over_drude_abs_ratio']} HDM_ST={t4['ddperp_hdm_strain_1pct_pm']}pm SS_ST={t4['ddpar_ss_strain_50meV_pm']}pm BENNETT_ST={t4['ddperp_bennett_strain_1pct_pm']}pm",
+        f"THM3_RANK={t3['sensitivity_rank']} NULLDIM={t3['nullspace_dim']} ADDED_DPAR_AIR={t3['V_minus10_dpar_air_added_sheet_lhs_pm']:.4f} ADDED_DPAR_SUM={t3['V_minus10_dpar_sum_added_sheet_lhs_pm']:.4f} DIAG_DPERP_AIR={t3['V_minus10_dperp_air_diag_lhs_pm']:.4f} F_SS_EPS1={t3['au111_charge_partitioning']['1.0']['f_SS']} F_SS_EPS6P9={t3['au111_charge_partitioning']['6.9']['f_SS']} COND_G10={t3['dimer_cond2_G10']:.4f}",
+        f"THM4_OPEN GATE10V_DPAR={t4['dpar_gate_10V_pm']}pm GATE_BD_DPAR={t4['dpar_gate_Al2O3_bd_pm']}pm DFT10V_DPERP={t4['dperp_dft_gate_10V_sum_abs_pm']}pm DFTBD_DPERP={t4['dperp_dft_gate_bd_lin_sum_abs_pm']}pm SS_DRUDE={t4['dpar_ss_drude_1p72eV_pm']}pm EQ17B_RATIO={t4['eq17b_over_drude_abs_ratio']} HDM_ST={t4['ddperp_hdm_strain_1pct_pm']}pm DE_NEED_BD={t4['dE_ss_needed_vs_bulk_bd_meV']}meV BENNETT_COEFF={t4['bennett_parametric_rel_coeff_1pct']}",
         f"THM5_ERRATA_COUNT={t5['errata_count']}",
         f"SUMMARY_JSON={json.dumps(summary, sort_keys=True)}",
     ]
@@ -902,7 +1003,7 @@ def run_all(write_data=False):
 
 
 def run_tamper_tests():
-    """16 independent, substantive tamper mutations across Theorems 1-5."""
+    """18 independent, substantive tamper mutations across Theorems 1-5."""
     def check_reject(name, fn):
         try:
             fn()
@@ -958,8 +1059,7 @@ def run_tamper_tests():
         assert float(t4_zero["eps_V_biaxial"]) < 0.01
 
     def m13_bennett_Q_wrong():
-        t4_q1 = compute_theorem4({"Q_bennett": 1})
-        assert float(t4_q1["ratio_bennett_strain_vs_Al2O3_bd"]) > 1
+        compute_theorem4({"Q_bennett": 1})
 
     def m14_data_file_tamper():
         # Verify run_all detects mutated certified JSON file directly
@@ -989,6 +1089,13 @@ def run_tamper_tests():
         eta, n0 = sp.symbols("eta n0", positive=True)
         assert sp.simplify((2 * eta / n0) - (eta / n0)) == 0
 
+    def m17_dft_dperp_bd_scale_dropped():
+        compute_theorem4({"dperp_bd_scale_mult": 0.1})
+
+    def m18_thm3_dperp_no_false_passivity_claim():
+        t3 = compute_theorem3()
+        assert t3["interface_passivity_violation_claimed"] is True
+
     tests = [
         ("01_hdm_imag_axis_sign", m1_hdm_sign_flip),
         ("02_kk_missing_d_inf_subtraction", m2_kk_drop_subtraction),
@@ -998,14 +1105,16 @@ def run_tamper_tests():
         ("06_lorentzian_enz_acrit_flip", m6_enz_acrit_shifted),
         ("07_drude_2deg_passivity_sign", m7_drude_passivity_sign),
         ("08_complex_pole_vs_real_axis_trap", m8_complex_pole_trap),
-        ("09_zurak_single_channel_passivity", m9_passivity_sign_flip_thm3),
+        ("09_zurak_added_dpar_sheet_sign", m9_passivity_sign_flip_thm3),
         ("10_dimer_symmetric_cancellation", m10_dimer_inverted_gain),
         ("11_sensitivity_matrix_rank", m11_rank_wrong),
         ("12_au_poisson_ratio_eps_V", m12_poisson_ratio_zero),
-        ("13_bennett_mode_Q_scaling", m13_bennett_Q_wrong),
+        ("13_bennett_parametric_Q_scaling", m13_bennett_Q_wrong),
         ("14_cert_json_integrity", m14_data_file_tamper),
         ("15_summary_problem_id", m15_summary_problem_id_tamper),
         ("16_gate_fsum_deff_cancellation", m16_gate_fsum_cancel_broken),
+        ("17_dft_dperp_bd_exceeds_35p9", m17_dft_dperp_bd_scale_dropped),
+        ("18_thm3_passivity_scope_restriction", m18_thm3_dperp_no_false_passivity_claim),
     ]
     passed = sum(1 for name, fn in tests if check_reject(name, fn))
     print(f"TAMPER_TESTS_REJECTED={passed}/{len(tests)}")

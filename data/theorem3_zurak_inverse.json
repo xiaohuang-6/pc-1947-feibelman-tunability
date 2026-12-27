@@ -1,5 +1,6 @@
 {
-  "V_minus10_dpar_air_passivity_lhs_pm": 7.3031,
+  "V_minus10_dft_dperp_sum_diag_lhs_pm": 2.4038,
+  "V_minus10_dpar_air_added_sheet_lhs_pm": 7.3031,
   "V_minus10_dpar_only_air_pm": [
     0.9026,
     0.4645
@@ -8,7 +9,8 @@
     0.5415,
     0.2657
   ],
-  "V_minus10_dperp_air_passivity_lhs_pm": -0.5648,
+  "V_minus10_dpar_sum_added_sheet_lhs_pm": 4.1498,
+  "V_minus10_dperp_air_diag_lhs_pm": -0.5648,
   "V_minus10_dperp_only_air_pm": [
     -0.9303,
     -0.5298
@@ -17,6 +19,7 @@
     -0.6647,
     -0.3672
   ],
+  "V_minus10_dperp_sum_diag_lhs_pm": -0.3915,
   "au111_charge_partitioning": {
     "1.0": {
       "f_SS": "0.53587688",
@@ -39,6 +42,8 @@
   },
   "dimer_cond2_G10": 2.8014078226168775,
   "dimer_cond2_G2": 6.162277660168379,
+  "dperp_added_passive_layer_model_claimed": false,
+  "interface_passivity_violation_claimed": false,
   "nullspace_dim": 2,
   "sensitivity_rank": 2,
   "symmetric_gap_cancellation_exact": true,

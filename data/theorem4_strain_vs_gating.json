@@ -1,13 +1,44 @@
 {
-  "R_cross_bennett_nm": "3.3913",
-  "R_cross_ss_nm": "0.515632",
-  "ddpar_ss_strain_50meV_pm": "5.45266",
-  "ddperp_bennett_strain_1pct_pm": "35.8621",
+  "R_cross_nm_per_pm_1pct": "0.0945652",
+  "R_cross_ss_illus_50meV_nm": "0.515632",
+  "bennett_parametric_rel_coeff_1pct": "0.0717241",
+  "conditional_yes_withdrawn": true,
+  "dE_ss_needed_vs_bulk_10V_meV": "4.0344",
+  "dE_ss_needed_vs_bulk_bd_meV": "119.07",
   "ddperp_hdm_strain_1pct_pm": "0.0817153",
   "dpar_gate_10V_pm": "0.439964",
   "dpar_gate_Al2O3_bd_pm": "12.9851",
   "dpar_ss_drude_1p72eV_pm": "57.2491+0.65357j",
+  "dpar_ss_drude_abs_pm": "57.2529",
   "dpar_ss_eq17b_1p72eV_pm": "-286.105+9.1271j",
+  "dpar_ss_gating_by_eps_s": {
+    "1.0": {
+      "dE_10V_meV": "8.3147",
+      "dE_bd_lin_meV": "245.4",
+      "ddpar_10V_pm": "0.90675",
+      "ddpar_bd_lin_pm": "26.762"
+    },
+    "6.9": {
+      "dE_10V_meV": "4.7377",
+      "dE_bd_lin_meV": "139.83",
+      "ddpar_10V_pm": "0.51666",
+      "ddpar_bd_lin_pm": "15.249"
+    },
+    "9.8": {
+      "dE_10V_meV": "4.1807",
+      "dE_bd_lin_meV": "123.39",
+      "ddpar_10V_pm": "0.45592",
+      "ddpar_bd_lin_pm": "13.456"
+    }
+  },
+  "dpar_ss_slope_pm_per_meV": "0.109053",
+  "dperp_dft_gate_10V_air_abs_pm": "3.30387",
+  "dperp_dft_gate_10V_sum_abs_pm": "2.34616",
+  "dperp_dft_gate_bd_lin_air_abs_pm": "97.5104",
+  "dperp_dft_gate_bd_lin_sum_abs_pm": "69.2445",
+  "dperp_dft_gate_bd_lin_sum_im_pm": "66.9124",
+  "dperp_exp_minus_cl_10V_sum_abs_pm": "0.257482",
+  "dperp_exp_minus_cl_bd_lin_sum_abs_pm": "7.5993",
   "dperp_hdm_1p72eV_pm": "-79.903",
   "eps_V_biaxial": "0.00551724",
   "eps_par_biaxial": "0.01",
@@ -15,12 +46,16 @@
   "eq17b_over_drude_abs_ratio": "4.99976",
   "eta_10V_m2": "1.6852075e+16",
   "eta_Al2O3_bd_m2": "4.9737144e+17",
+  "illus_50meV_ddpar_ss_pm": "5.45266",
   "kF_Au_m_inv": "1.2041811e+10",
   "n0_Au_m3": "5.8973164e+28",
   "n2D_ss_m2": "5.7020346e+17",
-  "ratio_bennett_strain_vs_10V": "81.5114",
-  "ratio_bennett_strain_vs_Al2O3_bd": "2.76179",
-  "ratio_hdm_strain_vs_10V": "0.185732",
-  "ratio_ss_strain_vs_10V": "12.3934",
-  "v2D_over_c": "0.00281124"
+  "ratio_dft_bd_lin_vs_withdrawn_35p9": "1.93086",
+  "ratio_hdm_strain_vs_dft_10V": "0.0348294",
+  "ratio_hdm_strain_vs_dft_bd_lin": "0.0011801",
+  "ratio_hdm_strain_vs_res_10V": "0.317364",
+  "sigma_bd_over_10V": "29.514",
+  "still_open_status": "open",
+  "v2D_over_c": "0.00281124",
+  "withdrawn_bennett_500pm_illus_pm": "35.8621"
 }

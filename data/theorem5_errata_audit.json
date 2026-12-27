@@ -10,7 +10,7 @@
     },
     {
       "exact": "q->0 Drude 2DEG limit: d_par(w) = (1/(eps_d-eps_m)) * e^2*n_2D/(eps_0*m* w*(w+i*gamma_2D))",
-      "impact": "Diverges as w^-1 as w->0; at Au(111), 1.72 eV gives -286.4 pm vs exact +57.25 pm (5.00x, opposite sign).",
+      "impact": "Diverges as w^-1 as w->0; at Au(111), 1.72 eV gives -286.1+9.1j pm vs exact +57.25+0.65j pm (4.99976x, opposite sign).",
       "location": "paper.tex line 406, Eq. (17b)",
       "printed": "d_par(w) = -((eps_m+eps_d)/(eps_m-eps_d)) * v_phi / sqrt(w*(w+i*gamma_2D))",
       "source": "arXiv:2009.10821 (Rodriguez Echarri et al., Optica 2021)"
